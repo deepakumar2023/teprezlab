@@ -117,7 +117,6 @@
 // }
 
 
-
 "use client";
 
 import { useState } from "react";
@@ -127,71 +126,82 @@ export default function ContactForm() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     enquiry: "Business Events Management",
     message: "",
   });
 
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
-    if (!formData.name || !formData.email || !formData.message) {
+    if (
+      !formData.name ||
+      !formData.email ||
+      !formData.phone ||
+      !formData.message
+    ) {
       alert("Please fill in all required fields.");
       return;
     }
 
-    // Send via EmailJS
-    emailjs
-      .send(
-        "service_lunnf6f", // ✅ Your EmailJS Service ID
-        "template_ph2pm8s", // ✅ Your EmailJS Template ID
+    setLoading(true);
+
+    try {
+      await emailjs.send(
+        "service_dfdql5s",
+        "template_62o22cm",
         {
           name: formData.name,
           email: formData.email,
+          phone: formData.phone,
+          subject: formData.enquiry,
           enquiry: formData.enquiry,
           message: formData.message,
         },
-        "u6-Yq1ngiF1y48f-F" // ✅ Your Public Key
-      )
-      .then(
-        (response) => {
-          console.log("Email sent successfully!", response.status, response.text);
-          alert("Message sent successfully!");
+        "sv0z1YIMqdE31TDd9"
+      );
 
-          // Reset form
-          setFormData({
-            name: "",
-            email: "",
-            enquiry: "Business Events Management",
-            message: "",
-          });
-        },
-        (error) => {
-          console.error("Error sending email:", error);
-          alert("Failed to send the message. Please try again.");
-        }
-      )
-      .catch((error) => {
-        console.error("Network or email service error:", error);
-        alert("Failed to send the message. Please try again.");
+      alert("Message sent successfully!");
+
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        enquiry: "Business Events Management",
+        message: "",
       });
+
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+      alert("Failed to send the message. Please try again.");
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <section className="bg-blue-600 py-16 px-6">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        
+
         {/* Left Form */}
         <div className="text-white">
+
           <h3 className="font-bold mb-2">Working Hours:</h3>
           <p>Sunday to Thursday from 08:30am to 6pm</p>
           <p className="mb-6">Break time: 1:30 pm to 2:30 pm</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+
             {/* Name */}
             <div>
               <label className="block text-sm font-semibold">Name</label>
@@ -220,9 +230,26 @@ export default function ContactForm() {
               />
             </div>
 
-            {/* Enquire For */}
+            {/* Phone */}
             <div>
-              <label className="block text-sm font-semibold">Enquire For</label>
+              <label className="block text-sm font-semibold">Phone</label>
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Enter your Phone Number"
+                required
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full px-4 py-2 rounded bg-gray-100 text-black focus:outline-none shadow"
+             
+              />
+            </div>
+
+            {/* Subject / Enquire For */}
+            <div>
+              <label className="block text-sm font-semibold">
+                Subject / Enquire For
+              </label>
               <select
                 name="enquiry"
                 value={formData.enquiry}
@@ -247,16 +274,18 @@ export default function ContactForm() {
                 onChange={handleChange}
                 className="w-full px-4 py-2 rounded bg-gray-100 text-black focus:outline-none shadow"
                 required
-              ></textarea>
+              />
             </div>
 
             {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-white text-black font-bold py-3 rounded-full hover:bg-gray-200 transition"
+              disabled={loading}
+              className="w-full bg-white text-black font-bold py-3 rounded-full hover:bg-gray-200 transition disabled:opacity-60"
             >
-              SUBMIT
+              {loading ? "SENDING..." : "SUBMIT"}
             </button>
+
           </form>
         </div>
 
@@ -267,11 +296,13 @@ export default function ContactForm() {
             width="100%"
             height="100%"
             style={{ border: 0 }}
-            allowFullScreen=""
+            allowFullScreen
             loading="lazy"
-          ></iframe>
+          />
         </div>
+
       </div>
     </section>
   );
 }
+
